@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slow Motion Heart</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        .heart-text {
+            position: absolute;
+            font-size: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: #ff69b4;
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 30px #ff69b4;
+            user-select: none;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 999;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .pulse {
+            animation: pulse-animation 1.5s infinite;
+            font-size: 24px;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="startEverything()">
+        <h1 class="pulse">hi, klik layar ini iaa :p</h1>
+        <p>nanti bakal muncul lagu dan animasi</p>
+    </div>
+
+    <audio id="myAudio" loop>
+        <source src="lagu.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const total = 100;
+        const texts = [];
+        const message = "I love You Mimika"; // <--- GANTI TEKS DISINI
+        let t = 0;
+        let moving = false;
+
+        // Membuat elemen teks hati
+        for (let i = 0; i < total; i++) {
+            const span = document.createElement('span');
+            span.className = 'heart-text';
+            span.innerText = message;
+            span.style.opacity = "0";
+            document.body.appendChild(span);
+            texts.push(span);
+        }
+
+        function startEverything() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('myAudio').play();
+            moving = true;
+            texts.forEach(span => span.style.opacity = "1");
+            animate();
+        }
+
+        function animate() {
+            if(!moving) return;
+            
+            t += 0.005; // Kecepatan putar (slow motion)
+            const rotation = t * 0.5;
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const scale = Math.min(window.innerWidth, window.innerHeight) / 35;
+
+            texts.forEach((span, i) => {
+                const angle = (i / total) * Math.PI * 2 + rotation;
+                
+                // Rumus Matematika Hati (Cardioid) sesuai video
+                const x = 16 * Math.pow(Math.sin(angle), 3);
+                const y = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+
+                span.style.left = centerX + (x * scale) + 'px';
+                span.style.top = centerY - (y * scale) + 'px';
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // Responsif saat layar berubah ukuran
+        window.addEventListener('resize', () => {
+            if(moving) animate();
+        });
+    </script>
+</body>
+</html>
